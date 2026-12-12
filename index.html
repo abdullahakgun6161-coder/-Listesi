@@ -84,12 +84,10 @@ function render(keep){
   function lgo(){if(addItem(li.value)){render(true);var n=feed.querySelector(".addrow input");if(n)n.focus()}}
   lb.onclick=lgo;li.onkeydown=function(e){if(e.key==="Enter")lgo()};
   ar.appendChild(li);ar.appendChild(lb);L.appendChild(ar);
-  if(items.length)L.appendChild(el("div","hint","↑"));
   feed.appendChild(L);
   /* kartlar */
   items.forEach(function(it,i){
     var s=el("section",it.d?"done":"");
-    s.appendChild(el("div","n",String(i+1)));
     if(editing==="c"+i){s.appendChild(editor(i))}
     else{
       s.appendChild(el("div","t",it.t));
@@ -100,7 +98,6 @@ function render(keep){
       x.onclick=function(){items.splice(i,1);editing=null;save();render(true)};
       r.appendChild(e);r.appendChild(x);s.appendChild(r);
     }
-    if(i<items.length-1)s.appendChild(el("div","hint","↑"));
     feed.appendChild(s);cards.push(s);
   });
   /* son ekran: ekle */
