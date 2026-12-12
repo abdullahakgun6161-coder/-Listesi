@@ -27,10 +27,10 @@ section{height:100%;min-height:100dvh;scroll-snap-align:start;scroll-snap-stop:a
 button{font:inherit;font-size:14px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
 button.p{background:var(--acc);color:var(--bg)}
 button.d{border-color:var(--danger);color:var(--danger)}
-.hint{color:var(--mut);font-size:14px}
+.hint{color:var(--mut);font-size:28px;line-height:1}
 input{font:inherit;font-size:20px;width:100%;max-width:420px;padding:16px;border-radius:14px;border:1.5px solid var(--mut);background:var(--card);color:var(--fg)}
 /* liste ekranı */
-section.listscr{justify-content:flex-start;align-items:stretch;text-align:left;gap:14px}
+section.listscr{justify-content:center;align-items:center;gap:20px}
 .listscr h1{margin:0;font-size:32px}
 .items{flex:1;overflow-y:auto;min-height:0;border-top:1px solid var(--line)}
 .li{display:flex;align-items:center;gap:14px;padding:15px 4px;border-bottom:1px solid var(--line)}
@@ -38,7 +38,7 @@ section.listscr{justify-content:flex-start;align-items:stretch;text-align:left;g
 .li.done .box{background:var(--acc);color:var(--bg)}
 .li .tx{flex:1;font-size:19px;line-height:1.3;word-break:break-word;cursor:pointer}
 .li.done .tx{text-decoration:line-through;color:var(--mut)}
-.addrow{display:flex;gap:10px}
+.addrow{display:flex;gap:10px;width:100%;max-width:480px}
 .addrow input{max-width:none;font-size:17px;padding:13px}
 .addrow button{padding:10px 16px}
 .empty{color:var(--mut);padding:24px 4px}
@@ -76,38 +76,20 @@ function render(keep){
   var y=feed.scrollTop,ly=0,old=feed.querySelector(".items");if(old)ly=old.scrollTop;
   feed.innerHTML="";
   var cards=[];
-  /* 1. ekran: klasik liste */
+  /* 1. ekran: yalnızca yeni madde satırı */
   var L=el("section","listscr");
-  L.appendChild(el("h1",null,"İş Listem"));
-  var box=el("div","items");
-  if(!items.length)box.appendChild(el("div","empty","Liste boş. Aşağıdan madde ekle."));
-  items.forEach(function(it,i){
-    var r=el("div","li"+(it.d?" done":""));
-    if(editing==="l"+i){r.appendChild(editor(i))}
-    else{
-      var t=el("div","tx",it.t);
-      t.onclick=function(){if(cards[i])cards[i].scrollIntoView({behavior:"smooth"})};
-      var pn=el("button","pen","✎");pn.setAttribute("aria-label","Düzenle");
-      pn.onclick=function(){editing="l"+i;render(true)};
-      var dl=el("button","pen","🗑");dl.setAttribute("aria-label","Sil");
-      dl.onclick=function(){items.splice(i,1);editing=null;save();render(true)};
-      r.appendChild(t);r.appendChild(pn);r.appendChild(dl);
-    }
-    box.appendChild(r);
-  });
-  L.appendChild(box);
   var ar=el("div","addrow");
   var li=el("input");li.placeholder="Yeni madde…";
   var lb=el("button","p","Ekle");
-  function lgo(){if(addItem(li.value)){render(true)}}
+  function lgo(){if(addItem(li.value)){render(true);var n=feed.querySelector(".addrow input");if(n)n.focus()}}
   lb.onclick=lgo;li.onkeydown=function(e){if(e.key==="Enter")lgo()};
   ar.appendChild(li);ar.appendChild(lb);L.appendChild(ar);
-  if(items.length)L.appendChild(el("div","hint","Tek tek ilerlemek için yukarı kaydır ↑"));
+  if(items.length)L.appendChild(el("div","hint","↑"));
   feed.appendChild(L);
   /* kartlar */
   items.forEach(function(it,i){
     var s=el("section",it.d?"done":"");
-    s.appendChild(el("div","n",(i+1)+" / "+items.length));
+    s.appendChild(el("div","n",String(i+1)));
     if(editing==="c"+i){s.appendChild(editor(i))}
     else{
       s.appendChild(el("div","t",it.t));
@@ -118,7 +100,7 @@ function render(keep){
       x.onclick=function(){items.splice(i,1);editing=null;save();render(true)};
       r.appendChild(e);r.appendChild(x);s.appendChild(r);
     }
-    if(i<items.length-1)s.appendChild(el("div","hint","Sıradaki için yukarı kaydır ↑"));
+    if(i<items.length-1)s.appendChild(el("div","hint","↑"));
     feed.appendChild(s);cards.push(s);
   });
   /* son ekran: ekle */
